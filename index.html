@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DAVID_SHOT_IT — Photography by David Ekwere</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@300;400;500;600;700;800&family=Syne+Mono&family=DM+Sans:ital,wght@0,200;0,300;0,400;1,200&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --void:#03040a;
+  --deep:#07080f;
+  --surface:#0e0f18;
+  --card:#13141f;
+  --lifted:#191a28;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.12);
+  --text:#f2efe8;
+  --muted:rgba(242,239,232,0.42);
+  --faint:rgba(242,239,232,0.1);
+  --cyan:#00f0ff;
+  --pink:#ff1f72;
+  --lime:#aaff2e;
+  --gold:#ffc94a;
+  --purple:#a855f7;
+  --cyan-g:rgba(0,240,255,0.12);
+  --pink-g:rgba(255,31,114,0.12);
+}
+html{scroll-behavior:smooth;}
+body{background:var(--void);color:var(--text);font-family:'Syne',sans-serif;overflow-x:hidden;cursor:none;}
+ 
+/* GRAIN */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9000;opacity:0.04;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='250'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='250' height='250' filter='url(%23g)'/%3E%3C/svg%3E");}
+ 
+/* CUSTOM CURSOR */
+#DSI-cur{position:fixed;width:9px;height:9px;background:var(--cyan);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:screen;box-shadow:0 0 10px var(--cyan);}
+#DSI-ring{position:fixed;width:36px;height:36px;border:1.5px solid rgba(0,240,255,0.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .35s,height .35s,border-color .3s,background .3s;}
+#DSI-ring.hover{width:54px;height:54px;border-color:rgba(0,240,255,0.22);background:rgba(0,240,255,0.04);}
+ 
+/* ======= LENS INTRO ======= */
+#lens-intro{position:fixed;inset:0;z-index:8000;display:flex;align-items:center;justify-content:center;background:var(--void);pointer-events:none;animation:introFadeOut 0.6s ease 3.4s forwards;}
+@keyframes introFadeOut{to{opacity:0;visibility:hidden;}}
+.lens-wrap{position:relative;width:100vmin;height:100vmin;display:flex;align-items:center;justify-content:center;}
+.lens-ring-el{position:absolute;border-radius:50%;border:1.5px solid rgba(0,240,255,0.35);animation:lensContract 2.8s cubic-bezier(.77,0,.18,1) forwards;}
+.lr0{width:100%;height:100%;animation-delay:0s;}
+.lr1{width:82%;height:82%;animation-delay:0.08s;}
+.lr2{width:66%;height:66%;animation-delay:0.16s;}
+.lr3{width:52%;height:52%;animation-delay:0.24s;}
+.lr4{width:38%;height:38%;animation-delay:0.32s;}
+.lr5{width:26%;height:26%;animation-delay:0.4s;}
+.lr6{width:16%;height:16%;animation-delay:0.48s;}
+@keyframes lensContract{0%{opacity:1;transform:scale(1);}60%{opacity:0.7;}100%{opacity:0;transform:scale(0.05);}}
+.lens-dot{width:6px;height:6px;background:var(--cyan);border-radius:50%;box-shadow:0 0 24px var(--cyan),0 0 60px var(--cyan);animation:dotPulse 3s ease forwards;}
+@keyframes dotPulse{0%{opacity:1;transform:scale(1);}70%{opacity:1;transform:scale(1);}100%{opacity:0;transform:scale(30);}}
+.lens-label{position:absolute;bottom:-60px;left:50%;transform:translateX(-50%);font-family:'Syne Mono',monospace;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--cyan);white-space:nowrap;animation:labelFade 2s ease 0.5s both;}
+@keyframes labelFade{from{opacity:0;}50%{opacity:0.8;}to{opacity:0;}}
+ 
+/* ======= NAV ======= */
+nav{position:fixed;top:0;left:0;right:0;z-index:600;padding:22px 64px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(3,4,10,.9) 0%,transparent 100%);}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:21px;letter-spacing:.2em;color:var(--text);cursor:none;text-decoration:none;}
+.logo .accent{color:var(--cyan);}
+.nav-ul{list-style:none;display:flex;gap:34px;}
+.nav-ul a{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-decoration:none;cursor:none;transition:color .3s;}
+.nav-ul a:hover{color:var(--cyan);}
+.nav-cta{background:transparent;border:1.5px solid var(--cyan);color:var(--cyan);padding:10px 26px;font-family:'Syne',sans-serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase;cursor:none;transition:all .3s;}
+.nav-cta:hover{background:var(--cyan);color:var(--void);}
+ 
+/* ======= HERO ======= */
+#hero{position:relative;width:100%;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+#hero-cvs{position:absolute;inset:0;width:100%;height:100%;}
+.hero-glow-l{position:absolute;left:-200px;top:20%;width:600px;height:600px;background:radial-gradient(ellipse,rgba(0,240,255,0.07) 0%,transparent 70%);pointer-events:none;}
+.hero-glow-r{position:absolute;right:-200px;top:30%;width:500px;height:500px;background:radial-gradient(ellipse,rgba(255,31,114,0.06) 0%,transparent 70%);pointer-events:none;}
+.hero-body{position:relative;z-index:10;text-align:center;max-width:900px;padding:0 24px;}
+.hero-pre{display:inline-flex;align-items:center;gap:12px;margin-bottom:28px;opacity:0;animation:up 1s ease 3.8s forwards;}
+.hero-pre-line{width:32px;height:1px;background:var(--cyan);}
+.hero-pre-text{font-family:'Syne Mono',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);}
+.hero-h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(80px,16vw,200px);line-height:.86;letter-spacing:.03em;opacity:0;animation:up 1.1s ease 4s forwards;}
+.hero-h1 .w1{color:var(--text);}
+.hero-h1 .w2{color:var(--cyan);text-shadow:0 0 60px rgba(0,240,255,.5),0 0 120px rgba(0,240,255,.25);}
+.hero-h1 .w3{-webkit-text-stroke:1.5px rgba(242,239,232,.25);color:transparent;}
+.hero-sub{font-size:15px;font-weight:300;color:var(--muted);line-height:1.8;letter-spacing:.04em;max-width:460px;margin:28px auto 44px;opacity:0;animation:up 1s ease 4.3s forwards;}
+.hero-btns{display:flex;gap:16px;justify-content:center;opacity:0;animation:up 1s ease 4.6s forwards;}
+.btn-primary{background:var(--cyan);color:var(--void);border:none;padding:16px 38px;font-family:'Syne',sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;cursor:none;font-weight:700;transition:all .3s;box-shadow:0 0 24px rgba(0,240,255,.3);}
+.btn-primary:hover{box-shadow:0 0 50px rgba(0,240,255,.6);transform:translateY(-2px);}
+.btn-ghost{background:transparent;border:1.5px solid rgba(242,239,232,.2);color:var(--text);padding:16px 32px;font-family:'Syne',sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;cursor:none;transition:all .3s;}
+.btn-ghost:hover{border-color:var(--pink);color:var(--pink);}
+.hero-scroll{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;animation:up 1s ease 5.1s forwards;}
+.scroll-dot{width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:float 1.5s ease infinite;}
+.scroll-txt{font-family:'Syne Mono',monospace;font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(8px);}}
+@keyframes up{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
+ 
+/* ======= TICKER ======= */
+.ticker{background:var(--cyan);padding:11px 0;overflow:hidden;}
+.ticker-track{display:flex;white-space:nowrap;animation:tick 22s linear infinite;}
+.ticker-item{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:.22em;color:var(--void);padding:0 36px;}
+.ticker-sep{opacity:.4;}
+@keyframes tick{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+ 
+/* ======= SECTIONS ======= */
+section{padding:120px 64px;}
+.s-eyebrow{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.s-eyebrow span{font-family:'Syne Mono',monospace;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--cyan);}
+.s-eyebrow::after{content:'';width:56px;height:1px;background:linear-gradient(90deg,var(--cyan),transparent);}
+.s-h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,7vw,92px);line-height:.92;letter-spacing:.04em;color:var(--text);margin-bottom:60px;}
+.s-h2 small{display:block;font-family:'Syne',sans-serif;font-size:clamp(13px,1.4vw,17px);font-weight:300;color:var(--muted);letter-spacing:.1em;text-transform:none;margin-top:8px;line-height:1.6;}
+.rv{opacity:1;transition:opacity .8s,transform .8s;}
+.rv.off{opacity:0;transform:translateY(28px);}
+.rv.on{opacity:1;transform:translateY(0);}
+.rv2{opacity:1;transition:opacity .8s .18s,transform .8s .18s;}
+.rv2.off{opacity:0;transform:translateY(28px);}
+.rv2.on{opacity:1;transform:translateY(0);}
+ 
+/* ======= ABOUT ======= */
+#about{background:var(--deep);}
+.about-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:90px;align-items:center;max-width:1200px;margin:0 auto;}
+.about-img-col{position:relative;}
+.about-img-frame{
+  width:100%;aspect-ratio:4/5;
+  background:linear-gradient(160deg,#12121e 0%,#1c1c2e 40%,#0a0a14 100%);
+  border:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.about-img-frame::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 90% at 50% 25%,rgba(0,240,255,.07) 0%,transparent 65%);}
+.aimg-avatar{
+  width:130px;height:130px;border-radius:50%;
+  background:linear-gradient(135deg,rgba(0,240,255,.18),rgba(168,85,247,.18));
+  border:2px solid rgba(0,240,255,.35);
+  display:flex;align-items:center;justify-content:center;
+  font-size:54px;position:relative;z-index:1;margin-bottom:16px;
+}
+.aimg-lbl{font-family:'Syne Mono',monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);position:relative;z-index:1;}
+.aimg-note{font-size:11px;color:var(--muted);position:relative;z-index:1;margin-top:6px;letter-spacing:.05em;}
+.about-corner-tag{
+  position:absolute;bottom:24px;left:24px;
+  background:var(--void);border:1px solid var(--border2);
+  padding:14px 20px;
+}
+.act-sub{font-family:'Syne Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);}
+.act-name{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.08em;color:var(--text);margin-top:2px;}
+.about-glow-bar{position:absolute;top:0;right:-1px;width:2px;height:100%;background:linear-gradient(180deg,transparent,var(--cyan) 40%,var(--pink) 70%,transparent);}
+.about-text-col{}
+.about-name-big{font-family:'Bebas Neue',sans-serif;font-size:56px;letter-spacing:.06em;color:var(--text);line-height:1;margin-bottom:4px;}
+.about-role{font-family:'Syne Mono',monospace;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--cyan);margin-bottom:28px;}
+.about-bio{font-size:15px;font-weight:300;color:var(--muted);line-height:1.9;letter-spacing:.03em;margin-bottom:18px;}
+.about-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:36px 0;}
+.st-box{background:var(--card);border:1px solid var(--border);padding:22px 18px;text-align:center;transition:border-color .3s;}
+.st-box:hover{border-color:rgba(0,240,255,.3);}
+.st-n{font-family:'Bebas Neue',sans-serif;font-size:44px;letter-spacing:.05em;color:var(--cyan);line-height:1;}
+.st-l{font-family:'Syne Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+.about-chips{display:flex;flex-wrap:wrap;gap:10px;}
+.chip{border:1px solid var(--border);padding:7px 16px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);cursor:none;transition:all .3s;}
+.chip:hover{border-color:var(--lime);color:var(--lime);}
+ 
+/* ======= PORTFOLIO ======= */
+#portfolio{background:var(--void);padding-bottom:80px;}
+.port-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:48px;}
+.ptab{background:transparent;border:1px solid var(--border);padding:9px 22px;font-family:'Syne',sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);cursor:none;transition:all .3s;}
+.ptab.on{border-color:var(--cyan);color:var(--cyan);background:rgba(0,240,255,.06);}
+.ptab:hover:not(.on){border-color:var(--border2);color:var(--text);}
+.port-masonry{columns:4;column-gap:3px;max-width:1400px;margin:0 auto;}
+.port-item{break-inside:avoid;margin-bottom:3px;position:relative;overflow:hidden;cursor:none;}
+.port-item.tall .port-thumb{padding-bottom:140%;}
+.port-item.sq .port-thumb{padding-bottom:100%;}
+.port-item.wide .port-thumb{padding-bottom:65%;}
+.port-thumb{
+  width:100%;position:relative;overflow:hidden;
+  display:block;
+}
+.port-fill{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  transition:transform .5s ease;
+}
+.port-item:hover .port-fill{transform:scale(1.05);}
+.port-icon{font-size:30px;opacity:.55;}
+.port-name{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.25);}
+.port-hover{
+  position:absolute;inset:0;
+  background:linear-gradient(0deg,rgba(3,4,10,.92) 0%,rgba(3,4,10,.3) 60%,transparent 100%);
+  opacity:0;transition:opacity .35s;
+  display:flex;flex-direction:column;justify-content:flex-end;padding:18px;
+}
+.port-item:hover .port-hover{opacity:1;}
+.ph-cat{font-family:'Syne Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);margin-bottom:3px;}
+.ph-title{font-size:13px;font-weight:700;color:var(--text);letter-spacing:.05em;}
+.ph-wedding{background:linear-gradient(145deg,#1a0810 0%,#2e1020 60%,#140810 100%);}
+.ph-portrait{background:linear-gradient(145deg,#08081c 0%,#14103a 60%,#080816 100%);}
+.ph-birth{background:linear-gradient(145deg,#100818 0%,#200c2e 60%,#0e081a 100%);}
+.ph-event{background:linear-gradient(145deg,#080e0a 0%,#101c0e 60%,#080e06 100%);}
+.ph-street{background:linear-gradient(145deg,#0e0e08 0%,#1a1808 60%,#0c0c06 100%);}
+.ph-fashion{background:linear-gradient(145deg,#100808 0%,#200c08 60%,#100606 100%);}
+.ph-anniv{background:linear-gradient(145deg,#080c14 0%,#0e1428 60%,#060a10 100%);}
+ 
+/* ======= BOOKINGS ======= */
+#bookings{background:var(--deep);}
+.book-layout{display:grid;grid-template-columns:1.1fr 1fr;gap:80px;max-width:1240px;margin:0 auto;align-items:start;}
+.pkg-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.pkg-card{
+  background:var(--card);border:1px solid var(--border);
+  padding:26px;cursor:none;transition:all .35s;position:relative;overflow:hidden;
+}
+.pkg-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--pkg-c,var(--cyan));transform:scaleX(0);transition:transform .35s;transform-origin:left;}
+.pkg-card:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.14);}
+.pkg-card:hover::after,.pkg-card.sel::after{transform:scaleX(1);}
+.pkg-card.sel{border-color:rgba(0,240,255,.3);background:rgba(0,240,255,.04);}
+.pkg-icon{font-size:26px;margin-bottom:12px;}
+.pkg-name{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.07em;color:var(--text);margin-bottom:4px;}
+.pkg-price{font-size:12px;font-weight:700;color:var(--pkg-c,var(--cyan));letter-spacing:.1em;margin-bottom:10px;}
+.pkg-desc{font-size:12px;color:var(--muted);line-height:1.65;letter-spacing:.03em;}
+.book-form{background:var(--card);border:1px solid var(--border);padding:44px;position:relative;}
+.book-form::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);}
+.sel-display{
+  border:1px solid rgba(0,240,255,.25);
+  background:rgba(0,240,255,.04);
+  padding:15px 18px;margin-bottom:22px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.sd-label{font-family:'Syne Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+.sd-pkg{font-size:14px;font-weight:600;color:var(--text);margin-top:2px;}
+.sd-price{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:.05em;color:var(--cyan);}
+.fg{display:flex;flex-direction:column;gap:7px;margin-bottom:14px;}
+.fg label{font-family:'Syne Mono',monospace;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);}
+.fg input,.fg select,.fg textarea{
+  background:var(--surface);border:1px solid var(--border);
+  padding:13px 15px;font-family:'Syne',sans-serif;font-size:13px;
+  color:var(--text);outline:none;cursor:none;transition:border-color .3s;
+  appearance:none;resize:none;
+}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:rgba(0,240,255,.4);}
+.fg select option{background:var(--card);}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.btn-submit{
+  width:100%;padding:16px;
+  background:linear-gradient(90deg,#00d4e8,var(--cyan));
+  color:var(--void);border:none;font-family:'Syne',sans-serif;
+  font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+  cursor:none;font-weight:700;transition:all .3s;margin-top:4px;
+}
+.btn-submit:hover{box-shadow:0 0 32px rgba(0,240,255,.45);transform:translateY(-1px);}
+ 
+/* ======= CONTACT ======= */
+#contact{background:var(--void);}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;max-width:1200px;margin:0 auto;}
+.contact-blurb{font-size:15px;font-weight:300;color:var(--muted);line-height:1.9;margin-bottom:48px;max-width:400px;letter-spacing:.03em;}
+.channels{display:flex;flex-direction:column;gap:12px;}
+.ch-link{
+  display:flex;align-items:center;gap:16px;
+  padding:16px 20px;border:1px solid var(--border);
+  background:var(--card);text-decoration:none;cursor:none;
+  transition:all .3s;
+}
+.ch-link:hover{border-color:var(--ch-c,var(--cyan));transform:translateX(6px);}
+.ch-icon-box{
+  width:38px;height:38px;border-radius:6px;flex-shrink:0;
+  background:rgba(255,255,255,.05);display:flex;
+  align-items:center;justify-content:center;font-size:17px;
+}
+.ch-platform{font-family:'Syne Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);}
+.ch-handle{font-size:14px;font-weight:600;color:var(--text);letter-spacing:.04em;margin-top:1px;}
+.contact-form-box{background:var(--card);border:1px solid var(--border);padding:44px;position:relative;}
+.contact-form-box::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--pink),transparent);}
+ 
+/* ======= FOOTER ======= */
+footer{background:var(--deep);border-top:1px solid var(--border);padding:64px 64px 32px;}
+.foot-inner{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:48px;flex-wrap:wrap;gap:40px;}
+.foot-brand{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:.18em;color:var(--text);}
+.foot-brand .acc{color:var(--cyan);}
+.foot-tagline{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-top:6px;}
+.foot-cols{display:flex;gap:56px;}
+.foot-col h4{font-family:'Syne Mono',monospace;font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:var(--cyan);margin-bottom:16px;}
+.foot-col a{display:block;font-size:13px;color:var(--muted);text-decoration:none;margin-bottom:8px;cursor:none;transition:color .3s;letter-spacing:.04em;}
+.foot-col a:hover{color:var(--text);}
+.foot-bottom{border-top:1px solid var(--border);padding-top:24px;display:flex;justify-content:space-between;font-size:11px;color:var(--muted);letter-spacing:.1em;flex-wrap:wrap;gap:10px;}
+ 
+/* ======= MODAL ======= */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:700;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(10px);}
+.overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--card);border:1px solid var(--border);max-width:480px;width:90%;padding:50px;position:relative;transform:translateY(16px);transition:transform .35s;}
+.modal::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);}
+.overlay.open .modal{transform:translateY(0);}
+.modal-x{position:absolute;top:18px;right:20px;background:none;border:none;color:var(--muted);font-size:19px;cursor:none;transition:color .3s;}
+.modal-x:hover{color:var(--cyan);}
+.modal h3{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:.06em;margin-bottom:6px;color:var(--text);}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:24px;letter-spacing:.03em;}
+.modal-row{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border);}
+.modal-row span:first-child{font-family:'Syne Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);}
+.modal-row span:last-child{font-size:13px;color:var(--text);}
+.modal-price-row{display:flex;justify-content:space-between;align-items:center;padding:18px 0;}
+.modal-price-label{font-family:'Syne Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);}
+.modal-price{font-family:'Bebas Neue',sans-serif;font-size:50px;color:var(--cyan);letter-spacing:.04em;}
+.btn-confirm{width:100%;padding:16px;background:linear-gradient(90deg,#00d4e8,var(--cyan));color:var(--void);border:none;font-family:'Syne',sans-serif;font-size:12px;letter-spacing:.22em;text-transform:uppercase;cursor:none;font-weight:700;transition:all .3s;}
+.btn-confirm:hover{box-shadow:0 0 28px rgba(0,240,255,.45);}
+ 
+/* TOAST */
+.toast{position:fixed;bottom:30px;right:30px;z-index:900;background:var(--card);border:1px solid rgba(0,240,255,.3);border-left:3px solid var(--cyan);padding:16px 24px;font-family:'Syne Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text);transform:translateY(50px);opacity:0;transition:all .4s;max-width:320px;}
+.toast.on{transform:translateY(0);opacity:1;}
+</style>
+</head>
+<body>
+ 
+<!-- LENS INTRO OVERLAY -->
+<div id="lens-intro">
+  <div class="lens-wrap">
+    <div class="lens-ring-el lr0"></div>
+    <div class="lens-ring-el lr1"></div>
+    <div class="lens-ring-el lr2"></div>
+    <div class="lens-ring-el lr3"></div>
+    <div class="lens-ring-el lr4"></div>
+    <div class="lens-ring-el lr5"></div>
+    <div class="lens-ring-el lr6"></div>
+    <div class="lens-dot"></div>
+    <div class="lens-label">Focusing lens…</div>
+  </div>
+</div>
+ 
+<!-- CURSOR -->
+<div id="DSI-cur"></div>
+<div id="DSI-ring"></div>
+ 
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="logo">DAVID<span class="accent">_</span>SHOT<span class="accent">_</span>IT</a>
+  <ul class="nav-ul">
+    <li><a href="#about">About</a></li>
+    <li><a href="#portfolio">Portfolio</a></li>
+    <li><a href="#bookings">Book</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cta" onclick="goTo('#bookings')">Book a Session</button>
+</nav>
+ 
+<!-- HERO -->
+<section id="hero">
+  <canvas id="hero-cvs"></canvas>
+  <div class="hero-glow-l"></div>
+  <div class="hero-glow-r"></div>
+  <div class="hero-body">
+    <div class="hero-pre">
+      <div class="hero-pre-line"></div>
+      <span class="hero-pre-text">Lagos, Nigeria · Visual Storyteller · Est. 2023</span>
+    </div>
+    <h1 class="hero-h1">
+      <div class="w1">DAVID</div>
+      <div class="w2">SHOT_IT</div>
+    </h1>
+    <p class="hero-sub">Bold frames. Real emotion. Gen-Z energy with Nigerian soul — photography that actually hits different.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="goTo('#portfolio')">See The Work</button>
+      <button class="btn-ghost" onclick="goTo('#bookings')">Book Your Shoot</button>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-dot"></div>
+    <span class="scroll-txt">Scroll to explore</span>
+  </div>
+</section>
+ 
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track" id="ticker"></div>
+</div>
+ 
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-img-col rv off">
+      <div class="about-img-frame">
+        <div class="aimg-avatar">📸</div>
+        <div class="aimg-lbl">David Ekwere</div>
+        <div class="aimg-note">[ Photo placeholder — replace with real image ]</div>
+      </div>
+      <div class="about-corner-tag">
+        <div class="act-sub">The Photographer</div>
+        <div class="act-name">David Ekwere · 23</div>
+      </div>
+      <div class="about-glow-bar"></div>
+    </div>
+    <div class="about-text-col rv2 off">
+      <div class="s-eyebrow"><span>The Artist</span></div>
+      <div class="about-name-big">DAVID EKWERE</div>
+      <div class="about-role">Visual Storyteller · Lagos, Nigeria</div>
+      <p class="about-bio">Born and raised in the rich cultural cradle of Akwa Ibom State, Nigeria, David Ekwere found his calling behind a lens at 19. What started as casual shots of Uyo's streets became a full obsession — chasing light, emotion, and the split-second moments that define a life well-lived.</p>
+      <p class="about-bio">At just 23, he relocated to Lagos and hasn't looked back. His style blends cinematic moodiness with Gen-Z rawness — high contrast, vivid colours, and an editorial eye that turns ordinary moments into gallery-worthy frames. Weddings, birthdays, portraits, fashion — if it moves him, he shoots it.</p>
+      <div class="about-stats">
+        <div class="st-box"><div class="st-n">200+</div><div class="st-l">Shoots Done</div></div>
+        <div class="st-box"><div class="st-n">4yr</div><div class="st-l">Experience</div></div>
+        <div class="st-box"><div class="st-n">23</div><div class="st-l">Years Old</div></div>
+      </div>
+      <div class="about-chips">
+        <span class="chip">Weddings</span><span class="chip">Portraits</span>
+        <span class="chip">Events</span><span class="chip">Fashion</span>
+        <span class="chip">Street</span><span class="chip">Birthdays</span>
+        <span class="chip">Anniversaries</span><span class="chip">Lagos</span>
+        <span class="chip">Akwa Ibom</span>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- PORTFOLIO -->
+<section id="portfolio">
+  <div style="max-width:1400px;margin:0 auto;">
+    <div class="s-eyebrow rv off"><span>Portfolio</span></div>
+    <h2 class="s-h2 rv off">THE WORK<small>30+ selected frames by David Ekwere</small></h2>
+    <div class="port-tabs rv off" id="portTabs">
+      <button class="ptab on" onclick="filterPort('all',this)">All Work</button>
+      <button class="ptab" onclick="filterPort('wedding',this)">Weddings</button>
+      <button class="ptab" onclick="filterPort('portrait',this)">Portraits</button>
+      <button class="ptab" onclick="filterPort('birthday',this)">Birthdays</button>
+      <button class="ptab" onclick="filterPort('event',this)">Events</button>
+      <button class="ptab" onclick="filterPort('street',this)">Street</button>
+      <button class="ptab" onclick="filterPort('fashion',this)">Fashion</button>
+      <button class="ptab" onclick="filterPort('anniv',this)">Anniversary</button>
+    </div>
+    <div class="port-masonry" id="portGrid"></div>
+  </div>
+</section>
+ 
+<!-- BOOKINGS -->
+<section id="bookings">
+  <div class="book-layout">
+    <div>
+      <div class="s-eyebrow rv off"><span>Bookings</span></div>
+      <h2 class="s-h2 rv off">BOOK A SESSION<small>Let's create something you'll never forget</small></h2>
+      <div class="pkg-grid rv off" id="pkgGrid">
+        <div class="pkg-card" style="--pkg-c:var(--pink)" onclick="pickPkg(this,'Wedding Coverage','₦250,000')">
+          <div class="pkg-icon">💍</div>
+          <div class="pkg-name">Wedding</div>
+          <div class="pkg-price">from ₦250,000</div>
+          <div class="pkg-desc">Full day coverage, 500+ edited photos, two photographers, highlight reel &amp; same-week delivery.</div>
+        </div>
+        <div class="pkg-card" style="--pkg-c:var(--cyan)" onclick="pickPkg(this,'Birthday Shoot','₦80,000')">
+          <div class="pkg-icon">🎂</div>
+          <div class="pkg-name">Birthday</div>
+          <div class="pkg-price">from ₦80,000</div>
+          <div class="pkg-desc">4-hour session, 200 edited photos, colour grading and same-day sneak peek.</div>
+        </div>
+        <div class="pkg-card" style="--pkg-c:var(--lime)" onclick="pickPkg(this,'Anniversary Session','₦65,000')">
+          <div class="pkg-icon">💛</div>
+          <div class="pkg-name">Anniversary</div>
+          <div class="pkg-price">from ₦65,000</div>
+          <div class="pkg-desc">Romantic couple session, 2 locations, 150 edited photos and a sunset guaranteed.</div>
+        </div>
+        <div class="pkg-card" style="--pkg-c:var(--purple)" onclick="pickPkg(this,'Portrait Session','₦45,000')">
+          <div class="pkg-icon">🧍</div>
+          <div class="pkg-name">Portrait</div>
+          <div class="pkg-price">from ₦45,000</div>
+          <div class="pkg-desc">2-hour studio or outdoor session. 50 edited photos. Perfect for brands, creatives & individuals.</div>
+        </div>
+        <div class="pkg-card" style="--pkg-c:var(--gold)" onclick="pickPkg(this,'Corporate Event','₦150,000')">
+          <div class="pkg-icon">🏢</div>
+          <div class="pkg-name">Corporate</div>
+          <div class="pkg-price">from ₦150,000</div>
+          <div class="pkg-desc">Half or full day event. Staff headshots, atmosphere shots, full hi-res gallery delivery.</div>
+        </div>
+        <div class="pkg-card" style="--pkg-c:var(--pink)" onclick="pickPkg(this,'Graduation Shoot','₦55,000')">
+          <div class="pkg-icon">🎓</div>
+          <div class="pkg-name">Graduation</div>
+          <div class="pkg-price">from ₦55,000</div>
+          <div class="pkg-desc">3-hour outdoor or campus session. 120 edited photos. Gown + fashion options available.</div>
+        </div>
+      </div>
+    </div>
+    <div class="book-form rv2 off">
+      <div class="s-eyebrow" style="margin-bottom:20px;"><span>Request a Date</span></div>
+      <div class="sel-display">
+        <div><div class="sd-label">Selected Package</div><div class="sd-pkg" id="sdPkg">Select a package →</div></div>
+        <div class="sd-price" id="sdPrice">—</div>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label>Full Name</label><input type="text" placeholder="Your name"/></div>
+        <div class="fg"><label>Phone</label><input type="tel" placeholder="+234 …"/></div>
+      </div>
+      <div class="fg"><label>Email</label><input type="email" placeholder="you@example.com"/></div>
+      <div class="fg-row">
+        <div class="fg"><label>Preferred Date</label><input type="date" id="bookDate"/></div>
+        <div class="fg"><label>Location / Venue</label><input type="text" placeholder="City or address"/></div>
+      </div>
+      <div class="fg"><label>Session Type</label>
+        <select id="sessType">
+          <option>Wedding</option><option>Birthday</option><option>Anniversary</option>
+          <option>Portrait</option><option>Corporate Event</option><option>Graduation</option><option>Other</option>
+        </select>
+      </div>
+      <div class="fg"><label>Tell David Your Vision</label><textarea rows="3" placeholder="Describe the vibe, theme, ideas…"></textarea></div>
+      <button class="btn-submit" onclick="submitBooking()">Send Booking Request →</button>
+    </div>
+  </div>
+</section>
+ 
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="rv off">
+      <div class="s-eyebrow"><span>Get In Touch</span></div>
+      <h2 class="s-h2">LET'S TALK<small>David replies within 24 hours</small></h2>
+      <p class="contact-blurb">Have a shoot in mind? Want to collab, discuss a custom package, or just know if David is the right photographer for your moment — slide into any of the channels below. He genuinely loves hearing from people.</p>
+      <div class="channels">
+        <a href="mailto:davidekwere.photo@gmail.com" class="ch-link" style="--ch-c:var(--cyan)">
+          <div class="ch-icon-box">✉️</div>
+          <div><div class="ch-platform">Email</div><div class="ch-handle">davidekwere.photo@gmail.com</div></div>
+        </a>
+        <a href="https://wa.me/2348123456789" class="ch-link" style="--ch-c:var(--lime)">
+          <div class="ch-icon-box">💬</div>
+          <div><div class="ch-platform">WhatsApp</div><div class="ch-handle">+234 812 345 6789</div></div>
+        </a>
+        <a href="https://t.me/david_shot_it" class="ch-link" style="--ch-c:var(--cyan)">
+          <div class="ch-icon-box">✈️</div>
+          <div><div class="ch-platform">Telegram</div><div class="ch-handle">@david_shot_it</div></div>
+        </a>
+        <a href="https://instagram.com/david_shot_it" class="ch-link" style="--ch-c:var(--pink)">
+          <div class="ch-icon-box">📷</div>
+          <div><div class="ch-platform">Instagram</div><div class="ch-handle">@david_shot_it</div></div>
+        </a>
+        <a href="https://x.com/david_shot_it" class="ch-link" style="--ch-c:var(--text)">
+          <div class="ch-icon-box" style="font-weight:900;font-family:'Syne',sans-serif;">𝕏</div>
+          <div><div class="ch-platform">X (Twitter)</div><div class="ch-handle">@david_shot_it</div></div>
+        </a>
+        <a href="https://linkedin.com/in/davidekwere" class="ch-link" style="--ch-c:#0a66c2">
+          <div class="ch-icon-box">💼</div>
+          <div><div class="ch-platform">LinkedIn</div><div class="ch-handle">David Ekwere</div></div>
+        </a>
+        <a href="https://facebook.com/davidshotit" class="ch-link" style="--ch-c:#1877f2">
+          <div class="ch-icon-box">📘</div>
+          <div><div class="ch-platform">Facebook</div><div class="ch-handle">David Shot It</div></div>
+        </a>
+      </div>
+    </div>
+    <div class="contact-form-box rv2 off">
+      <div class="s-eyebrow" style="margin-bottom:22px;"><span>Send a Message</span></div>
+      <div class="fg-row">
+        <div class="fg"><label>Name</label><input type="text" placeholder="Your name"/></div>
+        <div class="fg"><label>Email</label><input type="email" placeholder="you@example.com"/></div>
+      </div>
+      <div class="fg"><label>Subject</label>
+        <select>
+          <option>General Inquiry</option><option>Booking Request</option>
+          <option>Pricing Info</option><option>Collaboration</option><option>Other</option>
+        </select>
+      </div>
+      <div class="fg"><label>Message</label><textarea rows="6" placeholder="Type your message…"></textarea></div>
+      <button class="btn-submit" onclick="sendMsg()">Send Message →</button>
+    </div>
+  </div>
+</section>
+ 
+<!-- FOOTER -->
+<footer>
+  <div class="foot-inner">
+    <div>
+      <div class="foot-brand">DAVID<span class="acc">_</span>SHOT<span class="acc">_</span>IT</div>
+      <div class="foot-tagline">Visual storytelling · Lagos, Nigeria</div>
+    </div>
+    <div class="foot-cols">
+      <div class="foot-col">
+        <h4>Navigate</h4>
+        <a href="#about">About</a><a href="#portfolio">Portfolio</a>
+        <a href="#bookings">Bookings</a><a href="#contact">Contact</a>
+      </div>
+      <div class="foot-col">
+        <h4>Social</h4>
+        <a href="#">Instagram</a><a href="#">X (Twitter)</a>
+        <a href="#">Facebook</a><a href="#">LinkedIn</a>
+      </div>
+      <div class="foot-col">
+        <h4>Services</h4>
+        <a href="#">Weddings</a><a href="#">Portraits</a>
+        <a href="#">Events</a><a href="#">Fashion</a>
+      </div>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 David Ekwere · DAVID_SHOT_IT. All rights reserved.</span>
+    <span>Lagos, Nigeria · Originally from Akwa Ibom State</span>
+  </div>
+</footer>
+ 
+<!-- BOOKING CONFIRM MODAL -->
+<div class="overlay" id="bookModal">
+  <div class="modal">
+    <button class="modal-x" onclick="closeM('bookModal')">✕</button>
+    <h3>Confirm Request</h3>
+    <p class="modal-sub">Here's your booking summary — we'll send this to David.</p>
+    <div class="modal-row"><span>Package</span><span id="mPkg">—</span></div>
+    <div class="modal-row"><span>Date</span><span id="mDate">—</span></div>
+    <div class="modal-row"><span>Session</span><span id="mSess">—</span></div>
+    <div class="modal-price-row">
+      <span class="modal-price-label">Starting Price</span>
+      <span class="modal-price" id="mPrice">—</span>
+    </div>
+    <button class="btn-confirm" onclick="confirmBook()">Confirm &amp; Send →</button>
+  </div>
+</div>
+ 
+<div class="toast" id="toast"></div>
+ 
+<script>
+/* ===== CURSOR ===== */
+const cur=document.getElementById('DSI-cur'),ring=document.getElementById('DSI-ring');
+let mx=300,my=300,rx=300,ry=300;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*0.11;ry+=(my-ry)*0.11;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+document.querySelectorAll('button,a,.pkg-card,.port-item,.ch-link,.chip').forEach(el=>{
+  el.addEventListener('mouseenter',()=>ring.classList.add('hover'));
+  el.addEventListener('mouseleave',()=>ring.classList.remove('hover'));
+});
+ 
+/* ===== THREE.JS HERO — Camera Lens Zoom-In ===== */
+(function(){
+  const canvas=document.getElementById('hero-cvs');
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  const scene=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(58,window.innerWidth/window.innerHeight,0.1,300);
+  cam.position.z=55; // start far — zoom in
+ 
+  // Lights
+  scene.add(new THREE.AmbientLight(0x06080f,1.2));
+  const l1=new THREE.PointLight(0x00f0ff,5,25);l1.position.set(0,0,9);scene.add(l1);
+  const l2=new THREE.PointLight(0xff1f72,2.5,18);l2.position.set(-7,5,5);scene.add(l2);
+  const l3=new THREE.PointLight(0xaaff2e,1.5,14);l3.position.set(6,-4,4);scene.add(l3);
+ 
+  // Materials
+  const bodyMat=new THREE.MeshPhongMaterial({color:0x080810,shininess:100,specular:new THREE.Color(.08,.12,.18)});
+  const lensMat=new THREE.MeshPhongMaterial({color:0x030308,shininess:200,specular:new THREE.Color(.05,.15,.2),transparent:true,opacity:.9});
+  const glassMat=new THREE.MeshPhongMaterial({color:0x000408,transparent:true,opacity:.8,shininess:400,specular:new THREE.Color(0,.5,.6)});
+  const glowMat=new THREE.MeshBasicMaterial({color:0x00f0ff,transparent:true,opacity:.12});
+  const goldMat=new THREE.MeshPhongMaterial({color:0xffc94a,emissive:new THREE.Color(.15,.1,0),shininess:180});
+ 
+  const cg=new THREE.Group();
+ 
+  // Body
+  cg.add(new THREE.Mesh(new THREE.BoxGeometry(4,2.8,1.8),bodyMat));
+ 
+  // Grip bump
+  const grip=new THREE.Mesh(new THREE.BoxGeometry(1,2.8,2.2),bodyMat);
+  grip.position.x=-1.8;cg.add(grip);
+ 
+  // Lens barrel
+  const barrel=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.15,1.8,36),lensMat);
+  barrel.rotation.x=Math.PI/2;barrel.position.z=1.7;cg.add(barrel);
+ 
+  // Lens rings (glow rings)
+  [1.08,.92,.78,.65,.52].forEach((r,i)=>{
+    const tg=new THREE.TorusGeometry(r,.032,8,36);tg.rotateX(Math.PI/2);
+    const m=new THREE.MeshPhongMaterial({color:0x00f0ff,emissive:new THREE.Color(0,.25,.3),shininess:200,transparent:true,opacity:.55-i*.08});
+    const mesh=new THREE.Mesh(tg,m);mesh.position.z=2.3+i*.13;cg.add(mesh);
+  });
+ 
+  // Lens glass
+  const lg=new THREE.Mesh(new THREE.CircleGeometry(1.04,36),glassMat);lg.position.z=2.9;cg.add(lg);
+ 
+  // Inner glow circle
+  const ig=new THREE.Mesh(new THREE.CircleGeometry(.38,32),glowMat);ig.position.z=2.91;cg.add(ig);
+ 
+  // Viewfinder
+  const vf=new THREE.Mesh(new THREE.BoxGeometry(1.4,.6,.45),bodyMat);vf.position.set(.2,1.7,-.3);cg.add(vf);
+ 
+  // Shutter
+  const sb=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.14,16),new THREE.MeshPhongMaterial({color:0xff1f72,emissive:new THREE.Color(.3,0,.06)}));
+  sb.position.set(.9,1.5,.86);cg.add(sb);
+ 
+  // Gold accent stripe
+  const gs=new THREE.Mesh(new THREE.BoxGeometry(4,.055,.055),goldMat);gs.position.set(0,.85,.93);cg.add(gs);
+  const gs2=new THREE.Mesh(new THREE.BoxGeometry(4,.055,.055),goldMat);gs2.position.set(0,-.72,.93);cg.add(gs2);
+ 
+  // Dials
+  const dialMat=new THREE.MeshPhongMaterial({color:0x121218,shininess:80});
+  [-1,0,1].forEach(x=>{
+    const d=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.12,12),dialMat);
+    d.rotation.x=Math.PI/2;d.position.set(x*.8,1.12,.93);cg.add(d);
+  });
+ 
+  cg.rotation.y=-.3;cg.rotation.x=.08;
+  cg.position.set(3.5,.5,0);
+  scene.add(cg);
+ 
+  // Bokeh particles (cyan)
+  const bv=[];
+  for(let i=0;i<400;i++)bv.push((Math.random()-.5)*60,(Math.random()-.5)*45,(Math.random()-.5)*30-8);
+  const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(bv,3));
+  scene.add(new THREE.Points(bg,new THREE.PointsMaterial({color:0x00f0ff,size:.07,transparent:true,opacity:.55,blending:THREE.AdditiveBlending})));
+ 
+  // Pink bokeh
+  const bv2=[];
+  for(let i=0;i<200;i++)bv2.push((Math.random()-.5)*60,(Math.random()-.5)*45,(Math.random()-.5)*30-8);
+  const bg2=new THREE.BufferGeometry();bg2.setAttribute('position',new THREE.Float32BufferAttribute(bv2,3));
+  scene.add(new THREE.Points(bg2,new THREE.PointsMaterial({color:0xff1f72,size:.06,transparent:true,opacity:.4,blending:THREE.AdditiveBlending})));
+ 
+  // Zoom-in intro
+  let t=0,introT=0,done=false;
+  const startZ=55,endZ=14;
+ 
+  function render(){
+    requestAnimationFrame(render);
+    t+=.006;
+    if(!done){
+      introT=Math.min(introT+.014,1);
+      cam.position.z=startZ+(endZ-startZ)*(1-Math.pow(1-introT,3));
+      if(introT>=1)done=true;
+    }
+    cg.rotation.y=-.3+Math.sin(t*.5)*.09;
+    cg.rotation.x=.08+Math.sin(t*.35)*.04;
+    cg.position.y=.5+Math.sin(t*.4)*.22;
+    l1.intensity=4.5+Math.sin(t*1.8)*.8;
+    renderer.render(scene,cam);
+  }
+  render();
+  window.addEventListener('resize',()=>{
+    cam.aspect=window.innerWidth/window.innerHeight;
+    cam.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+  });
+})();
+ 
+/* ===== TICKER ===== */
+const tickItems=['Weddings','Portraits','Birthdays','Street','Fashion','Events','Anniversaries','Graduations','Lagos','Akwa Ibom'];
+const track=document.getElementById('ticker');
+const inner=tickItems.map(i=>`<span class="ticker-item">${i} <span class="ticker-sep">✦</span></span>`).join('');
+track.innerHTML=inner+inner+inner;
+ 
+/* ===== PORTFOLIO DATA ===== */
+const photos=[
+  // WEDDINGS
+  {cat:'wedding',label:'Traditional Wedding',emoji:'💍',cls:'ph-wedding',h:'tall'},
+  {cat:'wedding',label:'Church Ceremony',emoji:'⛪',cls:'ph-wedding',h:'sq'},
+  {cat:'wedding',label:'Bridal Prep',emoji:'💄',cls:'ph-wedding',h:'wide'},
+  {cat:'wedding',label:'First Dance',emoji:'🕺',cls:'ph-wedding',h:'sq'},
+  {cat:'wedding',label:'White Wedding Vows',emoji:'🤍',cls:'ph-wedding',h:'tall'},
+  {cat:'wedding',label:'Reception Decor',emoji:'🌸',cls:'ph-wedding',h:'sq'},
+  // PORTRAITS
+  {cat:'portrait',label:'Golden Hour',emoji:'🌅',cls:'ph-portrait',h:'tall'},
+  {cat:'portrait',label:'Studio Session',emoji:'🎭',cls:'ph-portrait',h:'sq'},
+  {cat:'portrait',label:'Family Portrait',emoji:'👨‍👩‍👧‍👦',cls:'ph-portrait',h:'wide'},
+  {cat:'portrait',label:'Executive Headshot',emoji:'👔',cls:'ph-portrait',h:'sq'},
+  {cat:'portrait',label:'Creative Self',emoji:'🎨',cls:'ph-portrait',h:'tall'},
+  {cat:'portrait',label:'Couple Shoot',emoji:'💑',cls:'ph-portrait',h:'sq'},
+  // BIRTHDAYS
+  {cat:'birthday',label:'Sweet 16',emoji:'🎈',cls:'ph-birth',h:'wide'},
+  {cat:'birthday',label:'30th Milestone',emoji:'🥳',cls:'ph-birth',h:'tall'},
+  {cat:'birthday',label:'Surprise Party',emoji:'🎊',cls:'ph-birth',h:'sq'},
+  {cat:'birthday',label:'Birthday Glow Up',emoji:'✨',cls:'ph-birth',h:'sq'},
+  {cat:'birthday',label:'Kids Party',emoji:'🎠',cls:'ph-birth',h:'wide'},
+  // EVENTS
+  {cat:'event',label:'Corporate Gala',emoji:'🏆',cls:'ph-event',h:'sq'},
+  {cat:'event',label:'Product Launch',emoji:'🚀',cls:'ph-event',h:'tall'},
+  {cat:'event',label:'Concert Night',emoji:'🎵',cls:'ph-event',h:'wide'},
+  {cat:'event',label:'Award Ceremony',emoji:'🎖️',cls:'ph-event',h:'sq'},
+  {cat:'event',label:'Tech Conference',emoji:'💻',cls:'ph-event',h:'sq'},
+  // STREET
+  {cat:'street',label:'Lagos Streets',emoji:'🌆',cls:'ph-street',h:'tall'},
+  {cat:'street',label:'Balogun Market',emoji:'🛍️',cls:'ph-street',h:'sq'},
+  {cat:'street',label:'Third Mainland Bridge',emoji:'🌉',cls:'ph-street',h:'wide'},
+  {cat:'street',label:'Lekki at Dawn',emoji:'🌅',cls:'ph-street',h:'sq'},
+  {cat:'street',label:'Night Market',emoji:'🌙',cls:'ph-street',h:'tall'},
+  // FASHION
+  {cat:'fashion',label:'Afrocentric Editorial',emoji:'🌍',cls:'ph-fashion',h:'tall'},
+  {cat:'fashion',label:'Aso-Ebi Vibes',emoji:'👑',cls:'ph-fashion',h:'wide'},
+  {cat:'fashion',label:'Monochrome Series',emoji:'🖤',cls:'ph-fashion',h:'sq'},
+  {cat:'fashion',label:'Street Fashion',emoji:'🕶️',cls:'ph-fashion',h:'sq'},
+  {cat:'fashion',label:'Lookbook Shoot',emoji:'📖',cls:'ph-fashion',h:'tall'},
+  // ANNIVERSARY
+  {cat:'anniv',label:'1st Anniversary',emoji:'💛',cls:'ph-anniv',h:'wide'},
+  {cat:'anniv',label:'Sunset Couple',emoji:'🌇',cls:'ph-anniv',h:'tall'},
+  {cat:'anniv',label:'5 Years Strong',emoji:'💎',cls:'ph-anniv',h:'sq'},
+  {cat:'anniv',label:'Love Story',emoji:'❤️',cls:'ph-anniv',h:'sq'},
+];
+ 
+function buildPort(filter){
+  const grid=document.getElementById('portGrid');
+  const data=filter==='all'?photos:photos.filter(p=>p.cat===filter);
+  grid.innerHTML=data.map(p=>{
+    const sizes={tall:'padding-bottom:145%',wide:'padding-bottom:68%',sq:'padding-bottom:100%'};
+    const sz=sizes[p.h]||sizes.sq;
+    return `<div class="port-item" data-cat="${p.cat}">
+      <div class="port-thumb" style="${sz}">
+        <div class="port-fill ${p.cls}">
+          <div class="port-icon">${p.emoji}</div>
+          <div class="port-name">${p.label}</div>
+        </div>
+        <div class="port-hover">
+          <div class="ph-cat">${p.cat}</div>
+          <div class="ph-title">${p.label}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+buildPort('all');
+ 
+function filterPort(cat,btn){
+  document.querySelectorAll('.ptab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  buildPort(cat);
+}
+ 
+/* ===== BOOKING ===== */
+let selPkg='',selPrice='';
+function pickPkg(el,name,price){
+  document.querySelectorAll('.pkg-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  selPkg=name;selPrice=price;
+  document.getElementById('sdPkg').textContent=name;
+  document.getElementById('sdPrice').textContent=price;
+  // sync dropdown
+  const map={'Wedding Coverage':'Wedding','Birthday Shoot':'Birthday','Anniversary Session':'Anniversary','Portrait Session':'Portrait','Corporate Event':'Corporate Event','Graduation Shoot':'Graduation'};
+  const st=document.getElementById('sessType');
+  const k=Object.keys(map).find(k=>name.includes(k.split(' ')[0]));
+  if(k&&st)st.value=map[k];
+}
+function submitBooking(){
+  if(!selPkg){showToast('⚠ Please select a package first');return;}
+  document.getElementById('mPkg').textContent=selPkg;
+  document.getElementById('mDate').textContent=document.getElementById('bookDate').value||'TBD';
+  document.getElementById('mSess').textContent=document.getElementById('sessType').value;
+  document.getElementById('mPrice').textContent=selPrice;
+  document.getElementById('bookModal').classList.add('open');
+}
+function confirmBook(){closeM('bookModal');showToast('✅ Booking request sent! David will contact you within 24hrs.');}
+function sendMsg(){showToast('✅ Message sent! David will reply soon.');}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+document.getElementById('bookModal').addEventListener('click',function(e){if(e.target===this)closeM('bookModal');});
+ 
+/* ===== UTILS ===== */
+function goTo(sel){document.querySelector(sel).scrollIntoView({behavior:'smooth'});}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),4200);
+}
+// default date
+const nd=new Date();nd.setDate(nd.getDate()+7);
+document.getElementById('bookDate').value=nd.toISOString().split('T')[0];
+ 
+/* ===== SCROLL REVEAL ===== */
+const io=new IntersectionObserver(entries=>entries.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.remove('off');e.target.classList.add('on');io.unobserve(e.target);}
+}),{threshold:0.06,rootMargin:'0px 0px -20px 0px'});
+document.querySelectorAll('.rv,.rv2').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
